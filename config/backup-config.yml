@@ -1,0 +1,27 @@
+backup:
+  azureML:
+    frequency: "0 0 * * *"  # Daily at midnight
+    retentionDays: 30
+    backupComponents:
+      - experiments
+      - models
+      - datasets
+      - pipelines
+      
+  aks:
+    velero:
+      enabled: true
+      schedule: "daily-backup"
+      retention: 30d
+      includeNamespaces:
+        - ai-ml-prod
+        - monitoring
+      storageLocation: azure-blob-storage
+      
+  data:
+    azureBackup:
+      vaultName: ai-infra-backup-vault
+      policy: daily-retention-30-days
+    geoReplication:
+      enabled: true
+      secondaryRegion: westus2

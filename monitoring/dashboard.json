@@ -1,0 +1,48 @@
+{
+  "dashboard": {
+    "title": "AI Infrastructure Monitoring",
+    "panels": [
+      {
+        "title": "AKS Cluster Overview",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(kube_pod_container_resource_requests{resource=\"cpu\"})",
+            "legendFormat": "CPU Requests"
+          },
+          {
+            "expr": "sum(kube_pod_container_resource_limits{resource=\"memory\"})",
+            "legendFormat": "Memory Limits"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "title": "ML Model Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_request_duration_seconds_sum{job=\"ml-model\"}[5m]) / rate(http_request_duration_seconds_count{job=\"ml-model\"}[5m])",
+            "legendFormat": "Avg Response Time"
+          },
+          {
+            "expr": "sum(rate(http_requests_total{job=\"ml-model\"}[5m]))",
+            "legendFormat": "Requests/sec"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "title": "Azure ML Pipeline Status",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "azureml_pipeline_run_status",
+            "legendFormat": "Pipeline Status"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ai-infra-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: infrastructure-alerts
+    rules:
+    - alert: HighCPUUsage
+      expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage on {{ $labels.instance }}"
+        
+    - alert: ModelHighLatency
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="ml-model"}[5m])) > 2
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "High latency detected in ML model serving"
+        
+    - alert: PodCrashLoop
+      expr: rate(kube_pod_container_status_restarts_total[5m]) > 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Pod {{ $labels.pod }} is crash looping"

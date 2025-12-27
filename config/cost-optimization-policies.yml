@@ -1,0 +1,33 @@
+resourceOptimization:
+  aksStrategies:
+    - useSpotInstances: true
+      spotMaxPrice: -1
+      evictionPolicy: Delete
+    - clusterAutoscaler:
+        enabled: true
+        minCount: 3
+        maxCount: 15
+        scaleDownDelay: 10m
+    - nodePools:
+        - name: userpool
+          minCount: 1
+          maxCount: 5
+          enableAutoScaling: true
+          
+  azureMLStrategies:
+    - computeInstance:
+        autoStop: true
+        idleTime: 30
+    - computeCluster:
+        minNodes: 0
+        maxNodes: 10
+        idleSecondsBeforeScaleDown: 600
+        vmPriority: LowPriority
+    - pipelineCaching: true
+    
+  storageStrategies:
+    - lifecycleManagement:
+        blobTier: Cool
+        daysAfterModification: 30
+    - archiveTier:
+        daysAfterModification: 90
